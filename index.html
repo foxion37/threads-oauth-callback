@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Threads OAuth Callback</title>
+<style>
+  body { font-family: -apple-system, sans-serif; max-width: 700px; margin: 40px auto; padding: 20px; }
+  h1 { color: #333; }
+  .box { background: #f4f4f4; padding: 16px; border-radius: 8px; margin: 16px 0; }
+  code { background: #fff; padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+  button { background: #000; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+  .ok { color: green; } .err { color: red; }
+</style>
+</head>
+<body>
+<h1>Threads OAuth Callback</h1>
+<div id="result"></div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const error = params.get('error');
+  const errorDesc = params.get('error_description');
+  const result = document.getElementById('result');
+
+  if (code) {
+    // Threads는 code 끝에 #_ 를 붙이는데, URLSearchParams는 #_ 자동 제거됨
+    const cleanCode = code.replace(/#_$/, '');
+    result.innerHTML = `
+      <p class="ok">✅ 인증 성공!</p>
+      <div class="box">
+        <strong>Authorization Code:</strong><br>
+        <code id="code">${cleanCode}</code><br><br>
+        <button onclick="navigator.clipboard.writeText('${cleanCode}').then(()=>alert('복사됨'))">코드 복사</button>
+      </div>
+      <p>이 코드를 1시간 안에 access token으로 교환하세요.</p>
+    `;
+  } else if (error) {
+    result.innerHTML = `
+      <p class="err">❌ 에러: ${error}</p>
+      <p>${errorDesc || ''}</p>
+    `;
+  } else {
+    result.innerHTML = `<p>이 페이지는 Threads OAuth 콜백 수신용입니다.</p>`;
+  }
+</script>
+</body>
+</html>
