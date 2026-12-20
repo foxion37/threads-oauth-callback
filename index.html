@@ -16,31 +16,43 @@
 <h1>Threads OAuth Callback</h1>
 <div id="result"></div>
 <script>
+  // URL 값은 textContent로만 넣는다. innerHTML이나 onclick 문자열에 넣으면
+  // 누군가 만든 링크로 이 페이지에서 스크립트가 실행될 수 있다(XSS).
   const params = new URLSearchParams(window.location.search);
   const code = params.get('code');
   const error = params.get('error');
   const errorDesc = params.get('error_description');
   const result = document.getElementById('result');
 
+  function el(tag, attrs, text) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
   if (code) {
     // Threads는 code 끝에 #_ 를 붙이는데, URLSearchParams는 #_ 자동 제거됨
     const cleanCode = code.replace(/#_$/, '');
-    result.innerHTML = `
-      <p class="ok">✅ 인증 성공!</p>
-      <div class="box">
-        <strong>Authorization Code:</strong><br>
-        <code id="code">${cleanCode}</code><br><br>
-        <button onclick="navigator.clipboard.writeText('${cleanCode}').then(()=>alert('복사됨'))">코드 복사</button>
-      </div>
-      <p>이 코드를 1시간 안에 access token으로 교환하세요.</p>
-    `;
+    result.appendChild(el('p', { class: 'ok' }, '✅ 인증 성공!'));
+    const box = el('div', { class: 'box' });
+    box.appendChild(el('strong', {}, 'Authorization Code:'));
+    box.appendChild(document.createElement('br'));
+    box.appendChild(el('code', { id: 'code' }, cleanCode));
+    box.appendChild(document.createElement('br'));
+    box.appendChild(document.createElement('br'));
+    const btn = el('button', { type: 'button' }, '코드 복사');
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(cleanCode).then(() => alert('복사됨'));
+    });
+    box.appendChild(btn);
+    result.appendChild(box);
+    result.appendChild(el('p', {}, '이 코드를 1시간 안에 access token으로 교환하세요.'));
   } else if (error) {
-    result.innerHTML = `
-      <p class="err">❌ 에러: ${error}</p>
-      <p>${errorDesc || ''}</p>
-    `;
+    result.appendChild(el('p', { class: 'err' }, '❌ 에러: ' + error));
+    result.appendChild(el('p', {}, errorDesc || ''));
   } else {
-    result.innerHTML = `<p>이 페이지는 Threads OAuth 콜백 수신용입니다.</p>`;
+    result.appendChild(el('p', {}, '이 페이지는 Threads OAuth 콜백 수신용입니다.'));
   }
 </script>
 </body>
